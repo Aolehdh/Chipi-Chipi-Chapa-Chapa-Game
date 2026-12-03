@@ -1,6 +1,7 @@
 # Chipi-Chipi-Chapa-Chapa-Game
 Analyze Telegram-chat game
 
+!ВНИМАНИЕ ВАЙБКОД!
 
 # Игра «Чіпі чіпі чапа чапа» — анализатор экспорта Telegram
 
