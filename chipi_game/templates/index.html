@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="{{ default_lang }}" data-theme="{{ default_theme }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-i18n="page_title">Игра «Чіпі чіпі чапа чапа»</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #18202c;
+      --muted: #5b677a;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --border: #e2e8f0;
+      --th-bg: #f8fafc;
+      --stat-bg: #fafcff;
+      --win: #15803d;
+      --win-bg: #dcfce7;
+      --warn: #92400e;
+      --warn-bg: #fef3c7;
+      --err-bg: #fef2f2;
+      --err-text: #991b1b;
+      --err-border: #fecaca;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --border: #334155;
+      --th-bg: #162032;
+      --stat-bg: #172236;
+      --win: #4ade80;
+      --win-bg: rgba(34, 197, 94, 0.16);
+      --warn: #fbbf24;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --err-bg: rgba(239, 68, 68, 0.15);
+      --err-text: #fca5a5;
+      --err-border: rgba(239, 68, 68, 0.35);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 24px 18px 64px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    h1 { margin: 0 0 6px; font-size: 26px; }
+    .subtitle { color: var(--muted); margin: 0; }
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+    .pill-btn:hover { border-color: var(--accent); }
+    .lang-select {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    input[type="text"],
+    input[type="number"],
+    input[type="datetime-local"],
+    select,
+    input[type="file"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: var(--card);
+      color: var(--text);
+    }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 5px; }
+    .btn {
+      margin-top: 16px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { opacity: 0.94; }
+    .btn-secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+    .error {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border: 1px solid var(--err-border);
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+    .sources { font-size: 13px; color: var(--muted); margin-top: 12px; }
+
+    .picker-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .selected-preview-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .sticker-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--stat-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      font-size: 28px;
+    }
+    .sticker-thumb img,
+    .sticker-thumb video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* Модальное окно выбора стикера */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-dialog {
+      width: 100%;
+      max-width: 820px;
+      max-height: 84vh;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-title { margin: 0; font-size: 18px; }
+    .modal-close {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .modal-search {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 12px;
+    }
+    .sticker-card {
+      border: 1px solid var(--border);
+      background: var(--stat-bg);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .sticker-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+    .sticker-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .sticker-card .thumb {
+      width: 72px;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+    }
+    .sticker-card .thumb img,
+    .sticker-card .thumb video {
+      max-width: 72px;
+      max-height: 72px;
+      object-fit: contain;
+    }
+    .sticker-card .s-name {
+      font-size: 11.5px;
+      word-break: break-word;
+      line-height: 1.25;
+    }
+    .sticker-card .s-count {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .stat-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: var(--stat-bg);
+    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-value { font-size: 23px; font-weight: 700; margin-top: 2px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 600; background: var(--th-bg); }
+    .badge-win {
+      display: inline-block;
+      background: var(--win-bg);
+      color: var(--win);
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .badge-none {
+      display: inline-block;
+      background: var(--warn-bg);
+      color: var(--warn);
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .msg-mini { color: var(--muted); font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <h1 data-i18n="title">Игра «Чіпі чіпі чапа чапа»</h1>
+        <p class="subtitle" data-i18n="subtitle">Анализ экспорта Telegram (JSON / HTML / ZIP) с ограничением окна сообщений после стикера и выбором даты начала игры.</p>
+      </div>
+      <div class="controls-bar">
+        <button type="button" id="themeToggle" class="pill-btn" onclick="toggleTheme()">🌙 Тёмная</button>
+        <select id="langSelect" class="lang-select" aria-label="Language" onchange="changeLang(this.value)">
+          <option value="ru" {% if default_lang == "ru" %}selected{% endif %}>🇷🇺 Русский</option>
+          <option value="en" {% if default_lang == "en" %}selected{% endif %}>🇬🇧 English</option>
+        </select>
+      </div>
+    </div>
+
+    {% if error_code %}
+      <div class="error" id="errorBox" data-error-code="{{ error_code }}" data-error-detail="{{ error_detail }}"></div>
+    {% endif %}
+
+    <div class="card">
+      <form id="gameForm" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="lang" id="hiddenLang" value="{{ default_lang }}" />
+        <input type="hidden" name="theme" id="hiddenTheme" value="{{ default_theme }}" />
+
+        <div class="grid-form">
+          <div>
+            <label for="export_files" data-i18n="lbl_files">Файлы экспорта Telegram</label>
+            <input id="export_files" name="export_files" type="file" multiple accept=".json,.html,.zip,.webp,.webm,.png,.jpg,.jpeg,.gif" required />
+            <div class="hint" data-i18n="hint_files">Выберите .zip со всей выгрузкой (чтобы были видны сами стикеры) или result.json / messages.html.</div>
+          </div>
+
+          <div>
+            <label for="start_date" data-i18n="lbl_start_date">Начало игры (с даты/времени)</label>
+            <input id="start_date" name="start_date" type="datetime-local" value="{{ default_start_date }}" />
+            <div class="hint" data-i18n="hint_start_date">Сообщения до этой даты будут проигнорированы. Оставьте пустым для всей истории.</div>
+          </div>
+
+          <div>
+            <label for="max_after_messages" data-i18n="lbl_max_msgs">Макс. сообщений после стикера</label>
+            <input id="max_after_messages" name="max_after_messages" type="number" min="1" max="200" value="{{ default_max_msgs }}" />
+            <div class="hint" data-i18n="hint_max_msgs">По умолчанию 10: фраза засчитывается только в пределах первых N сообщений.</div>
+          </div>
+
+          <div>
+            <label for="sticker_query" data-i18n="lbl_sticker">Фильтр / название стикера</label>
+            <input id="sticker_query" name="sticker_query" type="text" value="{{ default_sticker }}" placeholder="Sticker.webp / emoji" />
+            <div class="hint" data-i18n="hint_sticker">Можно выбрать стикер во всплывающем окне ниже или ввести название/эмодзи.</div>
+          </div>
+
+          <div>
+            <label for="phrase" data-i18n="lbl_phrase">Победная фраза</label>
+            <input id="phrase" name="phrase" type="text" value="{{ default_phrase }}" />
+          </div>
+
+          <div>
+            <label for="match_mode" data-i18n="lbl_mode">Режим совпадения фразы</label>
+            <select id="match_mode" name="match_mode">
+              <option value="contains" {% if default_mode == "contains" %}selected{% endif %} data-i18n="mode_contains">Содержит фразу</option>
+              <option value="exact" {% if default_mode == "exact" %}selected{% endif %} data-i18n="mode_exact">Точное совпадение</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn" type="submit" data-i18n="btn_submit">Рассчитать раунды</button>
+      </form>
+
+      {% if sources %}
+        <div class="sources"><strong data-i18n="lbl_sources">Загружено источников:</strong> {{ sources | join(", ") }}</div>
+      {% endif %}
+    </div>
+
+    {% if result %}
+      <div class="card">
+        <div class="picker-summary">
+          <div class="selected-preview-box">
+            <div class="sticker-thumb">
+              {% if result.selected_sticker_info and result.selected_sticker_info.is_video %}
+                <video src="{{ result.selected_sticker_info.preview }}" autoplay loop muted playsinline></video>
+              {% elif result.selected_sticker_info and result.selected_sticker_info.is_image %}
+                <img src="{{ result.selected_sticker_info.preview }}" alt="{{ result.selected_query }}" />
+              {% elif result.selected_sticker_info and result.selected_sticker_info.emoji %}
+                <span>{{ result.selected_sticker_info.emoji }}</span>
+              {% else %}
+                <span>🧩</span>
+              {% endif %}
+            </div>
+            <div>
+              <div class="stat-label" data-i18n="active_sticker_label">Выбранный стикер</div>
+              <div style="font-weight:700; font-size:16px;">{{ result.selected_query or "—" }}</div>
+              <div class="msg-mini">
+                <span data-i18n="stickers_found_count">Всего уникальных стикеров:</span> {{ result.stickers_list | length }}
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn-secondary" onclick="openStickerModal()" data-i18n="btn_open_stickers">
+            Открыть окно стикеров ({{ result.stickers_list | length }})
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 14px; font-size:18px;">
+          <span data-i18n="scoreboard_title">Итоговый счёт — стикер:</span> {{ result.selected_query }}
+        </h2>
+        <div class="score-grid">
+          <div class="stat-box">
+            <div class="stat-label" data-i18n="stat_leader">Лидер / победитель</div>
+            <div class="stat-value">
+              {% if result.leader == "__DRAW__" %}
+                <span data-i18n="draw_text">Ничья</span>
+              {% elif result.leader %}
+                {{ result.leader }}
+              {% else %}
+                <span data-i18n="no_wins_text">Нет побед</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" data-i18n="stat_rounds">Раундов (стикеров)</div>
+            <div class="stat-value">{{ result.total_rounds }}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" data-i18n="stat_no_answer">Без ответа (в лимите сообщений)</div>
+            <div class="stat-value">{{ result.no_answer_rounds }}</div>
+          </div>
+          {% for sc in result.scoreboard %}
+            <div class="stat-box">
+              <div class="stat-label">{{ sc.player }}</div>
+              <div class="stat-value">{{ sc.wins }} <span style="font-size:15px; font-weight:500; color:var(--muted);">({{ sc.percent }}%)</span></div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 14px; font-size:18px;" data-i18n="rounds_title">История раундов</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th data-i18n="th_sticker_sender">Кто кинул стикер</th>
+                <th data-i18n="th_time">Время стикера</th>
+                <th data-i18n="th_first_two">1-е и 2-е сообщения после стикера</th>
+                <th data-i18n="th_first_phrase">Кто первым написал фразу</th>
+                <th data-i18n="th_winner">Победитель</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in result.rounds %}
+                <tr>
+                  <td>{{ r.round }}</td>
+                  <td><strong>{{ r.sticker_sender }}</strong></td>
+                  <td>{{ r.sticker_time }}</td>
+                  <td>
+                    {% if r.first_after %}
+                      <div><strong>1:</strong> {{ r.first_after.sender }} — {{ r.first_after.display_text }}</div>
+                    {% else %}
+                      <div class="msg-mini">1: —</div>
+                    {% endif %}
+                    {% if r.second_after %}
+                      <div><strong>2:</strong> {{ r.second_after.sender }} — {{ r.second_after.display_text }}</div>
+                    {% else %}
+                      <div class="msg-mini">2: —</div>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if r.winner %}
+                      <div><strong>{{ r.winner }}</strong> ({{ r.winning_time or "—" }})</div>
+                      <div class="msg-mini">«{{ r.winning_text }}»</div>
+                      <div class="msg-mini">
+                        <span data-i18n="after_msgs_prefix">Сообщений после стикера:</span> {{ r.messages_until_win }} / {{ result.max_after_messages }}
+                        {% if r.seconds_until_win is not none %} · {{ r.seconds_until_win }} <span data-i18n="sec_short">сек</span>{% endif %}
+                      </div>
+                    {% else %}
+                      <span class="msg-mini" data-i18n="phrase_not_found_limit">Фраза не найдена в лимите сообщений</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if r.winner %}
+                      <span class="badge-win">{{ r.winner }}</span>
+                    {% else %}
+                      <span class="badge-none" data-i18n="no_answer_badge">Без ответа</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% else %}
+                <tr>
+                  <td colspan="6" class="msg-mini" data-i18n="no_rounds_found">Раунды не найдены.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Всплывающее окно выбора стикера -->
+      <div id="stickerModal" class="modal-backdrop" onclick="backdropClose(event)">
+        <div class="modal-dialog" onclick="event.stopPropagation()">
+          <div class="modal-header">
+            <h3 class="modal-title" data-i18n="modal_stickers_title">Выберите стикер</h3>
+            <button type="button" class="modal-close" onclick="closeStickerModal()">✕</button>
+          </div>
+          <div class="modal-search">
+            <input
+              type="text"
+              id="stickerSearchInput"
+              placeholder="Поиск по названию файла или эмодзи..."
+              oninput="filterStickersInModal()"
+            />
+          </div>
+          <div class="modal-body" id="stickerModalGrid">
+            {% for st in result.stickers_list %}
+              <button
+                type="button"
+                class="sticker-card {% if result.selected_query == st.key %}active{% endif %}"
+                data-search="{{ (st.key ~ ' ' ~ st.label ~ ' ' ~ st.emoji) | lower | e }}"
+                onclick="selectStickerFromModal('{{ st.key | e }}')"
+              >
+                <div class="thumb">
+                  {% if st.is_video %}
+                    <video src="{{ st.preview }}" autoplay loop muted playsinline></video>
+                  {% elif st.is_image %}
+                    <img src="{{ st.preview }}" alt="{{ st.label }}" />
+                  {% elif st.emoji %}
+                    <span>{{ st.emoji }}</span>
+                  {% else %}
+                    <span>🧩</span>
+                  {% endif %}
+                </div>
+                <div class="s-name">{{ st.label }}</div>
+                <div class="s-count">× {{ st.count }}</div>
+              </button>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <script>
+    const I18N = {
+      ru: {
+        page_title: "Игра «Чіпі чіпі чапа чапа»",
+        title: "Игра «Чіпі чіпі чапа чапа»",
+        subtitle: "Анализ экспорта Telegram (JSON / HTML / ZIP) с ограничением окна сообщений после стикера и выбором даты начала игры.",
+        theme_dark: "🌙 Тёмная",
+        theme_light: "☀️ Светлая",
+        lbl_files: "Файлы экспорта Telegram",
+        hint_files: "Выберите .zip со всей выгрузкой (чтобы были видны сами стикеры) или result.json / messages.html.",
+        lbl_start_date: "Начало игры (с даты/времени)",
+        hint_start_date: "Сообщения до этой даты будут проигнорированы. Оставьте пустым для всей истории.",
+        lbl_max_msgs: "Макс. сообщений после стикера",
+        hint_max_msgs: "По умолчанию 10: фраза засчитывается только в пределах первых N сообщений.",
+        lbl_sticker: "Фильтр / название стикера",
+        hint_sticker: "Можно выбрать стикер во всплывающем окне ниже или ввести название/эмодзи.",
+        lbl_phrase: "Победная фраза",
+        lbl_mode: "Режим совпадения фразы",
+        mode_contains: "Содержит фразу",
+        mode_exact: "Точное совпадение",
+        btn_submit: "Рассчитать раунды",
+        lbl_sources: "Загружено источников:",
+        active_sticker_label: "Выбранный стикер",
+        stickers_found_count: "Всего уникальных стикеров:",
+        btn_open_stickers: "Открыть окно стикеров",
+        modal_stickers_title: "Выберите стикер",
+        scoreboard_title: "Итоговый счёт — стикер:",
+        stat_leader: "Лидер / победитель",
+        draw_text: "Ничья",
+        no_wins_text: "Нет побед",
+        stat_rounds: "Раундов (стикеров)",
+        stat_no_answer: "Без ответа (в лимите сообщений)",
+        rounds_title: "История раундов",
+        th_sticker_sender: "Кто кинул стикер",
+        th_time: "Время стикера",
+        th_first_two: "1-е и 2-е сообщения после стикера",
+        th_first_phrase: "Кто первым написал фразу",
+        th_winner: "Победитель",
+        after_msgs_prefix: "Сообщений после стикера:",
+        sec_short: "сек",
+        no_answer_badge: "Без ответа",
+        no_rounds_found: "Раунды не найдены.",
+        err_bad_date: "Некорректный формат даты начала игры.",
+        err_no_files: "Выберите хотя бы один файл экспорта (result.json, messages.html или .zip).",
+        err_empty_messages: "Не удалось прочитать сообщения из загруженных файлов.",
+        err_parse_error: "Ошибка при разборе файлов: "
+      },
+      en: {
+        page_title: "Chipi Chipi Chapa Chapa Game",
+        title: "Chipi Chipi Chapa Chapa Game",
+        subtitle: "Analyze Telegram exports (JSON / HTML / ZIP) with a post-sticker message window limit and game start date.",
+        theme_dark: "🌙 Dark",
+        theme_light: "☀️ Light",
+        lbl_files: "Telegram export files",
+        hint_files: "Select a .zip export (so sticker previews are included) or result.json / messages.html.",
+        lbl_start_date: "Game start date/time",
+        hint_start_date: "Messages before this date are ignored. Leave empty for the entire chat.",
+        lbl_max_msgs: "Max messages after sticker",
+        hint_max_msgs: "Default is 10: a win counts only within the first N messages after the sticker.",
+        lbl_sticker: "Sticker filter / name",
+        hint_sticker: "Pick a sticker in the modal below or type a file name / emoji.",
+        lbl_phrase: "Winning phrase",
+        lbl_mode: "Phrase match mode",
+        mode_contains: "Contains phrase",
+        mode_exact: "Exact match",
+        btn_submit: "Calculate rounds",
+        lbl_sources: "Loaded sources:",
+        active_sticker_label: "Selected sticker",
+        stickers_found_count: "Unique stickers found:",
+        btn_open_stickers: "Open sticker picker",
+        modal_stickers_title: "Choose a sticker",
+        scoreboard_title: "Scoreboard — sticker:",
+        stat_leader: "Leader / winner",
+        draw_text: "Draw",
+        no_wins_text: "No wins",
+        stat_rounds: "Rounds (stickers)",
+        stat_no_answer: "No answer (within message limit)",
+        rounds_title: "Round history",
+        th_sticker_sender: "Sticker sender",
+        th_time: "Sticker time",
+        th_first_two: "1st & 2nd messages after sticker",
+        th_first_phrase: "First to send the phrase",
+        th_winner: "Winner",
+        after_msgs_prefix: "Messages after sticker:",
+        sec_short: "sec",
+        no_answer_badge: "No answer",
+        no_rounds_found: "No rounds found.",
+        err_bad_date: "Invalid game start date format.",
+        err_no_files: "Please select at least one export file (result.json, messages.html, or .zip).",
+        err_empty_messages: "Could not read any messages from the uploaded files.",
+        err_parse_error: "Error parsing files: "
+      }
+    };
+
+    let currentLang = localStorage.getItem("chipi_lang") || "{{ default_lang }}" || "ru";
+    let currentTheme = localStorage.getItem("chipi_theme") || "{{ default_theme }}" || "light";
+
+    function applyTheme(theme) {
+      currentTheme = theme;
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("chipi_theme", theme);
+      const hiddenTheme = document.getElementById("hiddenTheme");
+      if (hiddenTheme) hiddenTheme.value = theme;
+
+      const btn = document.getElementById("themeToggle");
+      const dict = I18N[currentLang] || I18N.ru;
+      if (btn) {
+        btn.textContent = theme === "dark" ? dict.theme_light : dict.theme_dark;
+      }
+    }
+
+    function toggleTheme() {
+      applyTheme(currentTheme === "dark" ? "light" : "dark");
+    }
+
+    function applyLanguage(lang) {
+      currentLang = I18N[lang] ? lang : "ru";
+      document.documentElement.setAttribute("lang", currentLang);
+      localStorage.setItem("chipi_lang", currentLang);
+
+      const sel = document.getElementById("langSelect");
+      if (sel) sel.value = currentLang;
+      const hiddenLang = document.getElementById("hiddenLang");
+      if (hiddenLang) hiddenLang.value = currentLang;
+
+      const dict = I18N[currentLang];
+      document.title = dict.page_title;
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) {
+          el.textContent = dict[key];
+        }
+      });
+
+      const errBox = document.getElementById("errorBox");
+      if (errBox) {
+        const code = errBox.getAttribute("data-error-code");
+        const detail = errBox.getAttribute("data-error-detail") || "";
+        const map = {
+          bad_date: dict.err_bad_date,
+          no_files: dict.err_no_files,
+          empty_messages: dict.err_empty_messages,
+          parse_error: dict.err_parse_error + detail
+        };
+        if (map[code]) errBox.textContent = map[code];
+      }
+
+      applyTheme(currentTheme);
+    }
+
+    function changeLang(lang) {
+      applyLanguage(lang);
+    }
+
+    function openStickerModal() {
+      const modal = document.getElementById("stickerModal");
+      if (!modal) return;
+      modal.classList.add("open");
+      const search = document.getElementById("stickerSearchInput");
+      if (search) {
+        search.value = "";
+        filterStickersInModal();
+        search.focus();
+      }
+    }
+
+    function closeStickerModal() {
+      const modal = document.getElementById("stickerModal");
+      if (modal) modal.classList.remove("open");
+    }
+
+    function backdropClose(event) {
+      if (event.target && event.target.id === "stickerModal") {
+        closeStickerModal();
+      }
+    }
+
+    function filterStickersInModal() {
+      const q = (document.getElementById("stickerSearchInput")?.value || "").trim().toLowerCase();
+      document.querySelectorAll("#stickerModalGrid .sticker-card").forEach(card => {
+        const hay = card.getAttribute("data-search") || "";
+        card.style.display = !q || hay.includes(q) ? "flex" : "none";
+      });
+    }
+
+    function selectStickerFromModal(key) {
+      const input = document.getElementById("sticker_query");
+      if (input) input.value = key;
+      closeStickerModal();
+      if (input) input.focus();
+    }
+
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "Escape") closeStickerModal();
+    });
+
+    applyLanguage(currentLang);
+    applyTheme(currentTheme);
+  </script>
+</body>
+</html>
