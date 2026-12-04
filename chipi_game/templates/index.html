@@ -197,7 +197,6 @@
       object-fit: contain;
     }
 
-    /* Модальное окно выбора стикера */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -320,6 +319,7 @@
       padding: 10px 10px;
       border-bottom: 1px solid var(--border);
       vertical-align: top;
+      overflow-wrap: anywhere;
     }
     th { color: var(--muted); font-weight: 600; background: var(--th-bg); }
     .badge-win {
@@ -440,7 +440,7 @@
           </div>
 
           <button type="button" class="btn-secondary" onclick="openStickerModal()" data-i18n="btn_open_stickers">
-            Открыть окно стикеров ({{ result.stickers_list | length }})
+            Открыть окно стикеров
           </button>
         </div>
       </div>
@@ -501,12 +501,16 @@
                   <td>{{ r.sticker_time }}</td>
                   <td>
                     {% if r.first_after %}
-                      <div><strong>1:</strong> {{ r.first_after.sender }} — {{ r.first_after.display_text }}</div>
+                      <div title="{{ r.first_after.full_text | e }}">
+                        <strong>1:</strong> {{ r.first_after.sender }} — {{ r.first_after.short_text }}
+                      </div>
                     {% else %}
                       <div class="msg-mini">1: —</div>
                     {% endif %}
                     {% if r.second_after %}
-                      <div><strong>2:</strong> {{ r.second_after.sender }} — {{ r.second_after.display_text }}</div>
+                      <div title="{{ r.second_after.full_text | e }}">
+                        <strong>2:</strong> {{ r.second_after.sender }} — {{ r.second_after.short_text }}
+                      </div>
                     {% else %}
                       <div class="msg-mini">2: —</div>
                     {% endif %}
@@ -514,7 +518,7 @@
                   <td>
                     {% if r.winner %}
                       <div><strong>{{ r.winner }}</strong> ({{ r.winning_time or "—" }})</div>
-                      <div class="msg-mini">«{{ r.winning_text }}»</div>
+                      <div class="msg-mini" title="{{ r.winning_text | e }}">«{{ r.winning_short_text }}»</div>
                       <div class="msg-mini">
                         <span data-i18n="after_msgs_prefix">Сообщений после стикера:</span> {{ r.messages_until_win }} / {{ result.max_after_messages }}
                         {% if r.seconds_until_win is not none %} · {{ r.seconds_until_win }} <span data-i18n="sec_short">сек</span>{% endif %}
@@ -541,7 +545,6 @@
         </div>
       </div>
 
-      <!-- Всплывающее окно выбора стикера -->
       <div id="stickerModal" class="modal-backdrop" onclick="backdropClose(event)">
         <div class="modal-dialog" onclick="event.stopPropagation()">
           <div class="modal-header">
