@@ -21,6 +21,13 @@ def normalize_text(text: str) -> str:
     return text
 
 
+def truncate_preview(text: str, limit: int = 30) -> str:
+    clean = " ".join((text or "").split())
+    if len(clean) <= limit:
+        return clean
+    return clean[:limit].rstrip() + "..."
+
+
 def extract_json_text(raw_text) -> str:
     if isinstance(raw_text, str):
         return raw_text
@@ -99,12 +106,7 @@ def make_data_uri(data: bytes, filename: str, max_bytes: int = 1_500_000) -> str
     return f"data:{mime};base64,{b64}"
 
 
-def parse_json_content(
-    raw_bytes: bytes,
-    source_name: str,
-    media_assets: dict[str, tuple[bytes, str]] | None = None,
-) -> list[dict]:
-    media_assets = media_assets or {}
+def parse_json_content(raw_bytes: bytes, source_name: str) -> list[dict]:
     data = json.loads(raw_bytes.decode("utf-8"))
     raw_messages = data.get("messages", []) if isinstance(data, dict) else []
     parsed = []
@@ -344,6 +346,15 @@ def phrase_matches(text: str, target_phrase: str, mode: str) -> bool:
     return norm_phrase in norm_text
 
 
+def attach_preview_fields(msg: dict | None) -> dict | None:
+    if not msg:
+        return None
+    item = dict(msg)
+    item["full_text"] = msg.get("display_text") or ""
+    item["short_text"] = truncate_preview(item["full_text"], 30)
+    return item
+
+
 def analyze_game(
     messages: list[dict],
     sticker_query: str,
@@ -392,7 +403,20 @@ def analyze_game(
         selected_query = stickers_list[0]["key"]
 
     selected_sticker_info = next(
-        (st for st in stickers_list if st["key"] == selected_query or sticker_matches_query({"is_sticker": True, "sticker_key": st["key"], "sticker_file": st["label"], "sticker_emoji": st["emoji"]}, selected_query)),
+        (
+            st
+            for st in stickers_list
+            if st["key"] == selected_query
+            or sticker_matches_query(
+                {
+                    "is_sticker": True,
+                    "sticker_key": st["key"],
+                    "sticker_file": st["label"],
+                    "sticker_emoji": st["emoji"],
+                },
+                selected_query,
+            )
+        ),
         None,
     )
 
@@ -452,12 +476,13 @@ def analyze_game(
                 "sticker_sender": sticker_sender,
                 "sticker_key": msg["sticker_key"],
                 "sticker_time": sticker_time,
-                "first_after": first_after,
-                "second_after": second_after,
+                "first_after": attach_preview_fields(first_after),
+                "second_after": attach_preview_fields(second_after),
                 "checked_count": len(window_msgs),
                 "winner": winner,
                 "winning_time": winning_msg["date"] if winning_msg else None,
                 "winning_text": winning_msg["text"] if winning_msg else None,
+                "winning_short_text": truncate_preview(winning_msg["text"], 30) if winning_msg else None,
                 "messages_until_win": messages_until_win,
                 "seconds_until_win": seconds_until_win,
             }
