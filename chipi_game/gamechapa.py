@@ -336,11 +336,18 @@ def sticker_matches_query(msg: dict, query: str) -> bool:
     return q in haystack
 
 
-def phrase_matches(text: str, target_phrase: str, mode: str) -> bool:
+def phrase_matches(text: str, target_phrase: str, mode: str, extra_chars: int = 5) -> bool:
     norm_text = normalize_text(text)
     norm_phrase = normalize_text(target_phrase)
-    if not norm_phrase:
+    if not norm_phrase or not norm_text:
         return False
+
+    # Сообщение должно быть отдельным (с допуском +- extra_chars символов сверх длины фразы),
+    # но при этом сохраняется выравнивание (регистр, пробелы, переносы строк) и сам факт наличия фразы.
+    max_allowed_len = len(norm_phrase) + max(0, extra_chars)
+    if len(norm_text) > max_allowed_len:
+        return False
+
     if mode == "exact":
         return norm_text == norm_phrase
     return norm_phrase in norm_text
@@ -361,11 +368,13 @@ def analyze_game(
     phrase: str,
     match_mode: str,
     max_after_messages: int = 10,
+    extra_chars: int = 5,
     start_ts: float | None = None,
     media_previews: dict[str, str] | None = None,
 ) -> dict:
     media_previews = media_previews or {}
     max_after_messages = max(1, min(max_after_messages, 200))
+    extra_chars = max(0, min(extra_chars, 200))
 
     filtered_messages = []
     for m in messages:
@@ -454,7 +463,7 @@ def analyze_game(
         seconds_until_win = None
 
         for step_idx, nxt in enumerate(window_msgs, start=1):
-            if not nxt["is_sticker"] and phrase_matches(nxt["text"], phrase, match_mode):
+            if not nxt["is_sticker"] and phrase_matches(nxt["text"], phrase, match_mode, extra_chars=extra_chars):
                 winner = nxt["sender"]
                 winning_msg = nxt
                 messages_until_win = step_idx
@@ -511,6 +520,7 @@ def analyze_game(
         "phrase": phrase,
         "match_mode": match_mode,
         "max_after_messages": max_after_messages,
+        "extra_chars": extra_chars,
         "total_messages": len(filtered_messages),
         "stickers_list": stickers_list,
         "total_rounds": len(rounds),
@@ -534,6 +544,7 @@ def index():
     default_sticker = ""
     default_start_date = ""
     default_max_msgs = 10
+    default_extra_chars = 5
     default_lang = "ru"
     default_theme = "light"
 
@@ -551,11 +562,18 @@ def index():
             max_msgs = default_max_msgs
         max_msgs = max(1, min(max_msgs, 200))
 
+        try:
+            extra_chars = int(request.form.get("extra_chars", default_extra_chars))
+        except ValueError:
+            extra_chars = default_extra_chars
+        extra_chars = max(0, min(extra_chars, 200))
+
         default_phrase = phrase
         default_mode = match_mode
         default_sticker = sticker_query
         default_start_date = start_date_str
         default_max_msgs = max_msgs
+        default_extra_chars = extra_chars
 
         start_ts = parse_start_date_threshold(start_date_str)
         if start_date_str and start_ts is None:
@@ -578,6 +596,7 @@ def index():
                             phrase=phrase,
                             match_mode=match_mode,
                             max_after_messages=max_msgs,
+                            extra_chars=extra_chars,
                             start_ts=start_ts,
                             media_previews=media_previews,
                         )
@@ -598,6 +617,7 @@ def index():
         default_sticker=default_sticker,
         default_start_date=default_start_date,
         default_max_msgs=default_max_msgs,
+        default_extra_chars=default_extra_chars,
         default_lang=default_lang,
         default_theme=default_theme,
     )
