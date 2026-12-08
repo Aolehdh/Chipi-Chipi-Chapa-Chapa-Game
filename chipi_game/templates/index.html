@@ -388,6 +388,12 @@
           </div>
 
           <div>
+            <label for="extra_chars" data-i18n="lbl_extra_chars">Допуск лишних символов (±)</label>
+            <input id="extra_chars" name="extra_chars" type="number" min="0" max="200" value="{{ default_extra_chars }}" />
+            <div class="hint" data-i18n="hint_extra_chars">Фраза должна быть отдельным сообщением (длина сообщения ≤ фраза + N символов, регистр и пробелы не важны).</div>
+          </div>
+
+          <div>
             <label for="sticker_query" data-i18n="lbl_sticker">Фильтр / название стикера</label>
             <input id="sticker_query" name="sticker_query" type="text" value="{{ default_sticker }}" placeholder="Sticker.webp / emoji" />
             <div class="hint" data-i18n="hint_sticker">Можно выбрать стикер во всплывающем окне ниже или ввести название/эмодзи.</div>
@@ -602,6 +608,8 @@
         hint_start_date: "Сообщения до этой даты будут проигнорированы. Оставьте пустым для всей истории.",
         lbl_max_msgs: "Макс. сообщений после стикера",
         hint_max_msgs: "По умолчанию 10: фраза засчитывается только в пределах первых N сообщений.",
+        lbl_extra_chars: "Допуск лишних символов (±)",
+        hint_extra_chars: "Фраза должна быть отдельным сообщением (длина сообщения ≤ фраза + N символов, регистр и пробелы не важны).",
         lbl_sticker: "Фильтр / название стикера",
         hint_sticker: "Можно выбрать стикер во всплывающем окне ниже или ввести название/эмодзи.",
         lbl_phrase: "Победная фраза",
@@ -647,6 +655,8 @@
         hint_start_date: "Messages before this date are ignored. Leave empty for the entire chat.",
         lbl_max_msgs: "Max messages after sticker",
         hint_max_msgs: "Default is 10: a win counts only within the first N messages after the sticker.",
+        lbl_extra_chars: "Extra chars tolerance (±)",
+        hint_extra_chars: "Phrase must be a standalone message (message length ≤ phrase + N chars, case & spacing flexible).",
         lbl_sticker: "Sticker filter / name",
         hint_sticker: "Pick a sticker in the modal below or type a file name / emoji.",
         lbl_phrase: "Winning phrase",
